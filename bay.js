@@ -10,18 +10,20 @@ function openBay(level) {
         dock: [], collected: 0, moves: 0, result: 'playing'
     };
 }
-function sailOut(level, from, lane) {
+// A tap reserves the cargo immediately. During overlapping trips a full boat
+// can still be sailing away, so the caller can choose a physically free berth.
+function sailOut(level, from, lane, berth) {
     if (from.result !== 'playing' || !from.lanes[lane]?.length)
         return null;
-    const slot = Array.from({ length: slots }, (_, i) => i).find(i => !from.dock.some(boat => boat.slot === i));
-    if (slot === undefined)
+    const slot = berth ?? Array.from({ length: slots }, (_, i) => i).find(i => !from.dock.some(boat => boat.slot === i));
+    if (slot === undefined || !Number.isInteger(slot) || slot < 0 || slot >= slots || from.dock.some(b => b.slot === slot))
         return null;
     const entered = { ...from.lanes[lane][0], slot };
     const dock = [...from.dock, entered].map(boat => ({ ...boat }));
     const floor = [...from.floor];
     const pickups = [];
-    // Oldest eligible boat first. Select the lowest exposed tile, leftmost
-    // on a tie. A newly exposed color can immediately activate a waiting boat.
+    // Resolve ownership deterministically, including newly exposed cells.
+    // This order protects same-color priority; independent colors can fall together.
     while (dock.length) {
         let active = false;
         for (let i = 0; i < dock.length; i++) {
@@ -226,8 +228,11 @@ function readLog() {
             if (!Array.isArray(run?.route) || run.route.length > levels[i].lanes.flat().length ||
                 !run.route.every((n) => validNumber(n) && n < levels[i].lanes.length))
                 continue;
+            // Older saves don't contain physical berths and replay with the legacy default.
+            const berths = Array.isArray(run.berths) && run.berths.length === run.route.length &&
+                run.berths.every((n) => validNumber(n) && n < slots) ? run.berths : undefined;
             if (validNumber(run.attempt) && run.attempt > 0 && validNumber(run.undoCount))
-                book.runs[i] = { route: run.route, attempt: run.attempt, undoCount: run.undoCount };
+                book.runs[i] = { route: run.route, berths, attempt: run.attempt, undoCount: run.undoCount };
         }
     }
     catch { /* A damaged save must not block play. */ }
@@ -235,10 +240,10 @@ function readLog() {
 }
 const book = readLog();
 const cleared = new Set(Object.keys(book.best).map(Number));
-let snapshots = [], route = [], attempt = 1, undoCount = 0;
+let snapshots = [], route = [], berths = [], attempt = 1, undoCount = 0;
 function persist() {
     book.last = stage;
-    book.runs[stage] = { route: [...route], attempt, undoCount };
+    book.runs[stage] = { route: [...route], berths: [...berths], attempt, undoCount };
     if (current.result === 'won') {
         cleared.add(stage);
         book.best[stage] = Math.min(undoCount, book.best[stage] ?? Infinity);
@@ -256,6 +261,7 @@ function restoreRun(index, kind) {
     const fresh = () => {
         snapshots = [];
         route = [];
+        berths = [];
         attempt = 1;
         undoCount = 0;
         current = openBay(levels[index]);
@@ -271,13 +277,15 @@ function restoreRun(index, kind) {
     attempt = saved.attempt;
     undoCount = saved.undoCount;
     for (const lane of saved.route) {
-        const turn = sailOut(levels[index], current, lane);
+        const berth = saved.berths?.[route.length];
+        const turn = sailOut(levels[index], current, lane, berth) ?? sailOut(levels[index], current, lane);
         if (!turn) {
             fresh();
             return;
         }
         snapshots.push(current);
         route.push(lane);
+        berths.push(turn.entered.slot);
         current = turn.next;
     }
     if (kind === 'resume' && current.result === 'won')
@@ -908,52 +916,107 @@ function drawTug(boat, x, y, scale, selected = false, waiting = false) {
         mark(boat.color, -46, 10, 10.3, '#fffdf4');
     }, scale);
 }
-function turnAnimation(turn, lane) {
-    const n = turn.pickups.length;
-    const travel = 185, sweep = n > 1 ? Math.min(870, Math.round(90 * Math.sqrt(n - 1))) : 0;
-    const fall = n ? 415 : 0, settle = n ? 135 : 0;
-    const leave = turn.next.dock.length === current.dock.length + 1 ? 45 : 220;
-    // Preserve the pickup order. Pause briefly between colors, and compress long
-    // cascades so a large board doesn't keep the controls locked for many seconds.
-    const release = [];
-    let weight = 0;
-    turn.pickups.forEach((p, i) => {
-        if (i)
-            weight += p.slot === turn.pickups[i - 1].slot ? 1 : 2.45;
-        release.push(weight);
-    });
-    for (let i = 0; i < n; i++)
-        release[i] = travel + sweep * release[i] / Math.max(1, weight);
-    const duration = travel + sweep + fall + settle + leave;
-    return { turn, lane, travel, sweep, fall, release, settle, leave, duration, start: performance.now() };
+// Pick a real berth. A ship is busy from the tap until its departure finishes,
+// even when the projected puzzle state has already assigned its last bead.
+function freeBerth(state, a, now) {
+    if (state.result !== 'playing')
+        return -1;
+    for (let slot = 0; slot < slots; slot++) {
+        const busy = a ? a.voyages.some(v => v.boat.slot === slot && now - a.start < v.exitAt + a.leave) :
+            state.dock.some(b => b.slot === slot);
+        if (!busy)
+            return slot;
+    }
+    return -1;
+}
+function advancing(a, lane, now) {
+    return !!a && a.voyages.some(v => v.lane === lane && now - a.start < v.at + a.travel);
+}
+// Append without retiming beads that are already in motion. Each color has
+// its own release clock. Only the cell beneath a bead and earlier bookings
+// of its color can delay it. All four colors may launch in the same frame.
+function turnAnimation(turn, lane, now = performance.now()) {
+    const prior = motion;
+    const base = prior?.base ?? current, start = prior?.start ?? now;
+    const at = now - start, travel = 185, fall = 415, settle = 135, leave = 220;
+    const voyages = prior ? prior.voyages.map(v => ({ ...v })) :
+        base.dock.map(boat => ({ boat, lane: -1, at: 0, exitAt: Infinity }));
+    voyages.push({ boat: turn.entered, lane, at, exitAt: Infinity });
+    const drops = prior ? [...prior.drops] : [];
+    const columns = Array(base.floor.length).fill(-Infinity);
+    const streams = new Map();
+    const loads = new Map();
+    const lastByBoat = new Map();
+    for (const p of drops) {
+        columns[p.x] = p.release;
+        streams.set(p.color, p.release);
+    }
+    for (const p of turn.pickups)
+        loads.set(p.color, (loads.get(p.color) ?? 0) + 1);
+    const receivers = [...current.dock, turn.entered];
+    let duration = Math.max(prior?.duration ?? 0, at + travel + 45);
+    for (const p of turn.pickups) {
+        const receiver = receivers.find(b => b.slot === p.slot).id;
+        const gap = clamp(Math.round(100 / Math.sqrt(loads.get(p.color))), 10, 65);
+        const release = Math.max(at + travel, columns[p.x] + 22, (streams.get(p.color) ?? -Infinity) + gap);
+        drops.push({ ...p, receiver, release });
+        columns[p.x] = release;
+        streams.set(p.color, release);
+        lastByBoat.set(receiver, release + fall);
+        duration = Math.max(duration, release + fall + settle);
+    }
+    // Constant flight time makes this both release order and arrival order.
+    drops.sort((a, b) => a.release - b.release);
+    for (const v of voyages) {
+        const last = lastByBoat.get(v.boat.id);
+        if (last === undefined || turn.next.dock.some(b => b.id === v.boat.id))
+            continue;
+        v.exitAt = last + settle;
+        duration = Math.max(duration, v.exitAt + leave);
+    }
+    return { base, start, travel, fall, settle, leave, duration, voyages, drops };
 }
 function displayAt(now) {
-    const a = motion;
-    const d = { floor: [...current.floor], dock: current.dock.map(v => ({ ...v })),
-        count: current.collected, arrived: 0, sent: 0, elapsed: 0, sailing: 0, leaving: 0,
+    const a = motion, base = a?.base ?? current;
+    const d = { floor: [...base.floor], dock: [], count: base.collected,
+        arrived: 0, sent: 0, elapsed: 0, inFlight: new Set(),
         firstHit: Array(slots).fill(Infinity), lastHit: Array(slots).fill(-Infinity) };
-    if (!a)
+    if (!a) {
+        d.dock = base.dock.map(b => ({ ...b, lane: -1, sailing: 1, leaving: 0 }));
         return d;
-    const { turn, travel, sweep, fall, leave } = a;
-    d.elapsed = Math.max(now - a.start, 0);
-    d.sailing = ease(d.elapsed / travel);
-    d.leaving = ease((d.elapsed - travel - sweep - fall - a.settle) / leave);
-    d.dock.push({ ...turn.entered });
-    if (turn.pickups.length) {
-        for (let i = 0; i < turn.pickups.length && a.release[i] <= d.elapsed; i++) {
-            const drop = turn.pickups[i];
-            d.sent++;
-            d.floor[drop.x]--;
-            const hit = a.release[i] + fall;
-            if (hit <= d.elapsed) {
-                d.dock.find(v => v.slot === drop.slot).need--;
-                d.arrived++;
-                d.firstHit[drop.slot] = Math.min(d.firstHit[drop.slot], hit);
-                d.lastHit[drop.slot] = hit;
-            }
-        }
-        d.count += d.arrived;
     }
+    d.elapsed = Math.max(now - a.start, 0);
+    const bySlot = [];
+    for (const v of a.voyages) {
+        if (v.at > d.elapsed + 1e-7)
+            continue;
+        const leaving = ease((d.elapsed - v.exitAt) / a.leave);
+        if (leaving >= 1)
+            continue;
+        const sailing = v.lane < 0 ? 1 : ease((d.elapsed - v.at) / a.travel);
+        const ship = { ...v.boat, lane: v.lane, sailing, leaving };
+        d.dock.push(ship);
+        bySlot[ship.slot] = ship;
+    }
+    for (const p of a.drops) {
+        if (p.release > d.elapsed)
+            break;
+        d.sent++;
+        d.floor[p.x]--;
+        const hit = p.release + a.fall;
+        if (hit > d.elapsed) {
+            d.inFlight.add(p.slot);
+            continue;
+        }
+        d.arrived++;
+        const ship = bySlot[p.slot];
+        if (ship?.id !== p.receiver)
+            continue;
+        ship.need--;
+        d.firstHit[p.slot] = Math.min(d.firstHit[p.slot], hit);
+        d.lastHit[p.slot] = hit;
+    }
+    d.count += d.arrived;
     return d;
 }
 function drawTiles(d) {
@@ -1008,11 +1071,11 @@ function drawTiles(d) {
     }
     // Catch the light just before the next exposed tile breaks free.
     if (motion)
-        for (let i = d.sent; i < motion.release.length; i++) {
-            const wait = motion.release[i] - d.elapsed;
+        for (let i = d.sent; i < motion.drops.length; i++) {
+            const wait = motion.drops[i].release - d.elapsed;
             if (wait > 90)
                 break;
-            const p = motion.turn.pickups[i];
+            const p = motion.drops[i];
             if (d.floor[p.x] !== p.y)
                 continue;
             g.save();
@@ -1072,13 +1135,13 @@ function drawDrops(d) {
     const a = motion;
     if (!a)
         return;
-    const { pickups } = a.turn;
+    const pickups = a.drops;
     const unit = Math.min(geo.tileW, geo.tileH);
     const pieces = d.sent - d.arrived;
     const crowd = Math.max(.58, Math.min(1, Math.sqrt(24 / Math.max(1, pieces))));
     for (let i = d.arrived; i < d.sent; i++) {
         const p = pickups[i], c = colors[p.color];
-        const t = clamp((d.elapsed - a.release[i]) / a.fall);
+        const t = clamp((d.elapsed - p.release) / a.fall);
         const { x, y } = beadPoint(p, i, t);
         const prev = beadPoint(p, i, Math.max(0, t - .062));
         const tail = beadPoint(p, i, Math.max(0, t - .146));
@@ -1115,12 +1178,12 @@ function drawDrops(d) {
     }
     // Keep splashes anchored at the receiving slot even when several ships fill.
     for (let i = d.arrived - 1; i >= 0; i--) {
-        const p = pickups[i], elapsed = d.elapsed - a.release[i] - a.fall;
+        const p = pickups[i], elapsed = d.elapsed - p.release - a.fall;
         if (elapsed >= 215)
             break;
         const t = elapsed / 215, fade = 1 - t, scale = geo.dockSize;
         const x = geo.berthX(p.slot), y = geo.dockY - 29 * scale, c = colors[p.color];
-        const finalForSlot = d.lastHit[p.slot] === a.release[i] + a.fall;
+        const finalForSlot = d.lastHit[p.slot] === p.release + a.fall;
         if (!finalForSlot && i % 3 !== 0)
             continue;
         g.save();
@@ -1143,23 +1206,20 @@ function drawDrops(d) {
 }
 function vessels(d) {
     current.lanes.forEach((q, i) => {
-        const moving = motion?.lane === i;
+        const moving = d.dock.find(b => b.lane === i && b.sailing < 1);
+        const offset = moving ? 1 - moving.sailing : 0;
         for (let j = q.length - 1; j >= 0; j--) {
-            if (!j && moving)
-                continue;
             const isFront = j === 0;
-            const selected = isFront && highlight === i && !motion;
-            const factor = moving ? d.sailing : 0;
-            const size = geo.boatSize * (isFront ? (selected ? 1.05 : 1) : .87 + (j === 1 ? .13 * factor : 0));
-            const x = geo.laneX(i), y = geo.laneY(j - factor) + (selected ? -4 : 0);
+            const selected = isFront && highlight === i && !moving;
+            const size = geo.boatSize * (isFront ? (selected ? 1.05 : 1 - .13 * offset) : .87);
+            const x = geo.laneX(i), y = geo.laneY(j + offset) + (selected ? -4 : 0);
             drawTug(q[j], x, y, size, selected, !isFront);
         }
     });
     d.dock.forEach(boat => {
-        const arrived = motion?.turn.entered.id === boat.id;
-        const travel = arrived ? d.sailing : 1;
-        const from = geo.laneX(motion?.lane ?? 0);
-        const leave = boat.need === 0 ? d.leaving : 0;
+        const travel = boat.sailing;
+        const from = geo.laneX(Math.max(0, boat.lane));
+        const leave = boat.leaving;
         const x = mix(from, geo.berthX(boat.slot), travel) + leave * (boat.slot === 0 ? -1 : 1) * (geo.slotW * 1.4);
         const size = mix(geo.boatSize, geo.dockSize, travel) * (1 - leave * .38);
         const age = d.elapsed - d.lastHit[boat.slot];
@@ -1173,9 +1233,12 @@ function vessels(d) {
             oval(x, y - 9 * size, 65 * size, 52 * size, radial(x, y - 9 * size, 57 * size, colors[boat.color].hi + 'cf', '#ffffef00'));
         }
         if (boat.need === 0) {
+            g.save();
+            g.globalAlpha = 1 - leave;
             oval(x, y + 24, 69 * size, 20 * size, '#e6fff8b3');
             star(x + 38 * size, y - 38 * size, 12 * size);
             star(x - 54 * size, y - 27 * size, 9 * size, '#ffef88');
+            g.restore();
         }
         g.save();
         g.globalAlpha = 1 - leave;
@@ -1187,7 +1250,7 @@ function vessels(d) {
 function advice() {
     const badgeScale = Math.min(1, W / 550);
     g.save();
-    if (motion && motion.turn.pickups.length) {
+    if (motion && motion.drops.length) {
         const elapsed = performance.now() - motion.start;
         g.globalAlpha = 1 - .82 * clamp(Math.min((motion.duration - elapsed) / 120, elapsed / 150));
     }
@@ -1198,13 +1261,17 @@ function advice() {
         label('临时泊位', 13, -3, 19, cream);
     }, badgeScale);
     g.restore();
-    if (mode !== 'study' && current.result !== 'playing')
+    if (mode !== 'study' && mode !== 'playing')
         return;
     const { stripWidth: w, guideY: y, undoX, undoWidth: b } = geo;
     const left = mid - w / 2, span = w - b - 10;
     const study = mode === 'study';
-    const sentence = study ? '重新挑战' : forecast ? preview.textContent :
-        notice || (!canSave ? '无法保存进度，请允许本地存储' : '点前排小船，收集底部同色块');
+    let prompt = '点前排小船，收集底部同色块';
+    if (motion)
+        prompt = freeBerth(current, motion, performance.now()) >= 0 ? '有空泊位，可以继续派船' : '小船正在收集颜料';
+    if (!canSave)
+        prompt = '无法保存进度，请允许本地存储';
+    const sentence = study ? '重新挑战' : forecast ? preview.textContent : notice || prompt;
     group(left + span / 2, y, () => {
         box(-span / 2, -21, span, 48, 22, '#05466680');
         box(-span / 2, -25, span, 48, 22, forecast ? '#fffac7' : '#fff3cf', '#13708d', 3);
@@ -1356,8 +1423,8 @@ function ruleSheet() {
     const items = [
         ['点前排小船', '悬停或按住预览可收格数，移开取消。'],
         ['看图案配色', '每列最底格可收，船和格子图案相同。'],
-        ['装满就离港', '船身数字是还缺的格数，先来的先收。'],
-        ['留出空泊位', '收完后四个泊位仍占满就会堵港。'],
+        ['有空位就能继续派船', '四艘船可同时接料，同色船先到先收。'],
+        ['船身数字归零就离港', '收完后四个泊位仍占满就会堵港。'],
         ['堵港也能撤回', '收空画布过关，记录本关最少撤回次数。']
     ];
     items.forEach(([title, detail], i) => {
@@ -1386,7 +1453,7 @@ const bluePair = sailOut(tutorialLevel, sailOut(tutorialLevel, openBay(tutorialL
 const example = sailOut(tutorialLevel, bluePair, 2);
 function lesson() {
     sheet(708);
-    label('先来的船先收', 0, -272, 40, ink, 950);
+    label('同色船，先来的船先收', 0, -272, 36, ink, 950);
     label('两艘蓝船，都在等蓝格', 0, -213, 25, '#30607a');
     const t = reducedMotion.matches ? 2450 : performance.now() - lessonTime;
     const yellow = ease((t - 280) / 500), blue = ease((t - 860) / 770);
@@ -1528,44 +1595,71 @@ function render(now = performance.now()) {
     hud();
     overlay();
 }
+function updateLanes(now) {
+    const full = freeBerth(current, motion, now) < 0;
+    for (const c of controls) {
+        if (c.lane === undefined)
+            continue;
+        const button = buttons.get(c.id);
+        const busy = full || advancing(motion, c.lane, now);
+        if (button.disabled !== busy)
+            button.disabled = busy;
+    }
+}
 function tick(now) {
     frame = 0;
     if (!motion)
         return;
+    // A tap may have appended another voyage after the frame timestamp.
+    now = Math.max(now, performance.now());
     if (!reducedMotion.matches && now - motion.start < motion.duration) {
+        updateLanes(now);
         render(now);
         frame = requestAnimationFrame(tick);
         return;
     }
-    const turn = motion.turn;
-    const chosenLane = motion.lane;
+    const sailed = motion.voyages.some(v => Number.isFinite(v.exitAt));
+    const loaded = motion.drops.length > 0;
     motion = null;
-    snapshots.push(current);
-    route.push(chosenLane);
-    current = turn.next;
-    persist();
     mode = current.result;
-    if (mode === 'won') {
+    if (mode === 'won')
         tones(523, 659, 784, 1046);
-    }
     else if (mode === 'lost')
         tones(349, 294, 220);
-    else if (!current.dock.some(v => v.id === turn.entered.id))
+    else if (sailed)
         tones(784, 988);
-    else if (turn.pickups.length)
+    else if (loaded)
         tones(587);
+    const held = highlight;
     sync();
+    if (held !== null && mode === 'playing')
+        setHighlight(held);
+}
+function planBoat(i, now) {
+    if (mode !== 'playing' || advancing(motion, i, now))
+        return null;
+    const slot = freeBerth(current, motion, now);
+    if (slot < 0)
+        return null;
+    return sailOut(levels[stage], current, i, slot);
 }
 function dispatchBoat(i) {
-    if (mode !== 'playing' || motion)
-        return;
-    const turn = highlight === i && forecast ? forecast : sailOut(levels[stage], current, i);
+    const now = performance.now();
+    const turn = planBoat(i, now);
     if (!turn)
         return;
     tones(392);
-    motion = turnAnimation(turn, i);
+    motion = turnAnimation(turn, i, now);
+    // One history entry per tap. Future taps see only unreserved cells and boats,
+    // while the visible counters advance on actual arrivals in displayAt().
+    snapshots.push(current);
+    route.push(i);
+    berths.push(turn.entered.slot);
+    current = turn.next;
+    persist();
     sync();
-    frame = requestAnimationFrame(tick);
+    if (!frame)
+        frame = requestAnimationFrame(tick);
 }
 function startLevel(i, kind = 'resume') {
     cancelAnimationFrame(frame);
@@ -1588,6 +1682,7 @@ function undoStep() {
         return;
     current = snapshots.pop();
     route.pop();
+    berths.pop();
     undoCount++;
     mode = 'playing';
     persist();
@@ -1684,10 +1779,10 @@ function actions() {
     return list;
 }
 function setHighlight(i) {
-    if (motion || mode !== 'playing' || highlight === i)
+    if (mode !== 'playing' || highlight === i)
         return;
-    highlight = i;
-    forecast = i === null ? null : sailOut(levels[stage], current, i);
+    forecast = i === null ? null : planBoat(i, performance.now());
+    highlight = forecast ? i : null;
     preview.textContent = forecast ? '这艘船现在可收 ' + incomingCargo(forecast) + ' 格' : '';
     render();
 }
@@ -1764,7 +1859,7 @@ function sync() {
     for (const c of controls) {
         const b = buttons.get(c.id) ?? mountButton(c.id);
         b.setAttribute('aria-label', c.text);
-        b.disabled = (!!motion && c.id !== 'restart' && c.id !== 'sound') || (c.id === 'undo' && !snapshots.length);
+        b.disabled = (!!motion && c.lane === undefined && c.id !== 'restart' && c.id !== 'sound') || (c.id === 'undo' && !snapshots.length);
         const style = b.style;
         style.left = (c.x - c.w / 2) / W * 100 + '%';
         style.top = (c.y - c.h / 2) / H * 100 + '%';
@@ -1772,6 +1867,7 @@ function sync() {
         style.height = c.h / H * 100 + '%';
         style.borderRadius = ['restart', 'sound', 'help'].includes(c.id) ? '50%' : '14px';
     }
+    updateLanes(performance.now());
     const l = levels[stage];
     port.dataset.mode = motion ? 'moving' : mode;
     port.dataset.stage = String(stage + 1);
@@ -1780,8 +1876,8 @@ function sync() {
     port.dataset.docked = String(current.dock.length);
     const status = {
         won: '颜料收齐。第 ' + attempt + ' 次尝试，本局撤回 ' + undoCount + ' 次，最佳撤回 ' + book.best[stage] + ' 次',
-        lost: '四个泊位都已占用，可以撤回一步', playing: '选择前排小船', study: '查看堵港局面',
-        finished: '已完成 ' + cleared.size + ' 幅画', rules: '点前排小船，收集每列底部的同色块。数字归零后离港。四艘未满的船占满泊位就会堵港。',
+        lost: '四个泊位都已占用，可以撤回一步', playing: '选择前排小船，有空泊位就能继续派船', study: '查看堵港局面',
+        finished: '已完成 ' + cleared.size + ' 幅画', rules: '点前排小船，收集每列底部的同色块。最多四船同时接料，同色船先到先收。数字归零后离港。四艘未满的船占满泊位就会堵港。',
         choose: '选择关卡，已通关 ' + cleared.size + ' 关，第 ' + (galleryPage + 1) + ' 页',
         lesson: '先来的船先收。黄格移开后，新露出的蓝格优先给左边先到的蓝船。'
     };
