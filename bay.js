@@ -102,74 +102,91 @@ const levels = [
     {
         name: '青椰小岛',
         art: [
-            'BBBBBBBBBBBBBBBBBB',
-            'BBBBBBBAGGGGBBBBBA',
-            'BBBGGGGGGGGGGBAAAA',
-            'BBGGGGGGGGGAGGGAAA',
-            'BGGGAGGOAGGGAAAGAA',
-            'AAGAAGOOAAGGGAYYYA',
-            'AAAAAAOOAAAGAYYYYY',
-            'AAAAAAAOAAAAAYYYYY',
-            'AAAAAAAOOAAAAAYYYA',
-            'AAAYYYYYYYYYYAAAAA',
-            'AYYYYYYYYYYYYYYAAA',
-            'BBBAAABBBBBBAAABBB',
+            'BBBBBBBBBBBBBBBBBBBBBBBB',
+            'BBBBBBBBBBGGGGGBBBBBBBBB',
+            'BBBGGGGGBGGGGGGGGBBBBBBB',
+            'BBGGGGGGGGGGBBBGGBBBBBBA',
+            'BGGGABGGGGGGGGGABBAAAAAA',
+            'AGAAAGGGOGGGGGGGAAAAAAAA',
+            'AAAAGGGOOOAGGAGGAAAYYYAA',
+            'AAAAGAAOOAAAGGAGGAYYYYYA',
+            'AAAAAAAOOAAAAGAAAAYYYYYA',
+            'AAAAAAAAOOAAAAAAAAYYYYYA',
+            'AAAAAAAAOOAAAAAAAAAYYYAA',
+            'AAAAGGGAAOOAGGGGAAAAAAAA',
+            'AAAYYYYYYYYYYYYYYYAAAAAA',
+            'BYYYYYYYYYYYYYYYYYYYBBBB',
+            'BBBBAAAABBBBBBAAAABBBBBA',
+            'AABBBBBBBBBBBBBBBBBBAABB',
         ],
         lanes: [
-            ['Y23', 'Y17', 'O8'],
-            ['B13', 'A17', 'A16'],
-            ['A21', 'G14', 'A24'],
-            ['G27', 'B20', 'B16'],
+            ['Y32', 'Y23', 'O14'],
+            ['B39', 'A29', 'A27'],
+            ['A36', 'B19', 'A41'],
+            ['G26', 'G47', 'B51'],
         ],
     },
     {
         name: '浅滩红蟹',
         art: [
-            'AAAAAAAABAAAAAAAAAA',
-            'AABAAAAAAAAAAAAABAA',
-            'ARRAARAAAAAAARAARRA',
-            'ARRARRARBABRARRARRA',
-            'AARRRAARRARRAARRRAA',
-            'AAARARRRRRRRRRARAAA',
-            'ARRRRRYYRRRYYRRRRRA',
-            'ARARRRRRRRRRRRRRARA',
-            'AARRAARRRRRRRAARRAA',
-            'AARARAARRRRRAARARAA',
-            'AAARAAAAAAAAAAARAAA',
-            'GGAAAGGAAAAAGGAAAGG',
-            'YYGGGBBYYYYYBBGGGYY',
+            'AAAABAAAAAAAAAAAAAAAAABAAAA',
+            'AAAAAAAAAAAAAAAAAAAAAAAAAAA',
+            'AARRAARAAAAAAAAAAAAARAARRAA',
+            'ARRAARRAAAAAAAAAAAAARRAARRA',
+            'ARRARRRAAABBAAABBAAARRRARRA',
+            'AARRRRAAARBBRARBBRAAARRRRAA',
+            'AAARRAAAARRRRARRRRAAAARRAAA',
+            'AAARRRARRRRRRRRRRRRRARRRAAA',
+            'ARRRRRRRRRRRRRRRRRRRRRRRRRA',
+            'ARAAARRRYYRRRRRRRYYRRRAAARA',
+            'AAARRRRRRRRBBRBBRRRRRRRRAAA',
+            'AARRAAARRRRRRBRRRRRRAAARRAA',
+            'AARAARRRRRRRRRRRRRRRRRAARAA',
+            'AAAARRAAARRRRRRRRRAAARRAAAA',
+            'AGAGRAAAAAGAAAAAGAAAAARGAGA',
+            'GGAGGAAAGAGAAAAAGAGAAAGGAGG',
+            'YGGGGBBBGGGYYYYYGGGBBBGGGGY',
+            'YYYYYYYYYYYYBBBYYYYYYYYYYYY',
         ],
         lanes: [
-            ['G14', 'R17', 'A22'],
-            ['Y5', 'A21', 'Y8'],
-            ['R18', 'A19', 'A21'],
-            ['A25', 'R21', 'R14'],
-            ['B9', 'R17', 'A16'],
+            ['Y10', 'R34', 'A34'],
+            ['Y25', 'A37', 'G32'],
+            ['R24', 'A34', 'A38'],
+            ['A45', 'R42', 'R39'],
+            ['B24', 'R35', 'A33'],
         ],
     },
     {
         name: '极光灯塔',
         art: [
-            'PPPPPPPPPPPPPPPPPPPP',
-            'PPYPPPPPPRRPPPPPPYPP',
-            'PPPPPPPPRRRRPPPPPPPP',
-            'PPPPPPPRRRRRRPPPPPPP',
-            'PPPPPPPPBYYBPPPPPPPP',
-            'AAAAYYYYBYYBYYYYAAAA',
-            'AAYYYAABBBBBBAAYYYAA',
-            'AYYAAAAPRRRRPAAAAYYA',
-            'AAAAAAAPAAAAPAAAAAAA',
-            'AAAGGGPRRRRRRPGGGAAA',
-            'AAGGGGPAAPPAAPGGGGAA',
-            'BBBBBBBBBAABBBBBBBBB',
-            'BAABBBBBBBBBBBBBBAAB',
+            'PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP',
+            'PPPPYPPPPPPPPPPRRPPPPPPPPPPPPPPP',
+            'PPPYYYPPPPPPPPRRRRPPPPPYPPPPPPPP',
+            'PPPPYPPPPPPPPRRRRRRPPPYYYPPPPPPP',
+            'PPPPPPPPPPPPRRRRRRRRPPPYPPPPPPPP',
+            'PPPPPPPPPPPPPBYYYYBPPPPPPPPPPPPP',
+            'PPPPPPPPPYYYYBYYYYBYYYYPPPPPPPPP',
+            'PPPPPYYYYYYYYBYYYYBYYYYYYYYPPPPP',
+            'PYYYYYYYYPPBBBBBBBBBBPPYYYYYYYYP',
+            'YYYYYPPPPPPPRRRRRRRRPPPPPPPYYYYY',
+            'YYPPPPPPPPPPRRRRRRRRPPPPPPPPPPYY',
+            'PPPPPPPPPPPPAAABBAAAPPPPPPPPPPPP',
+            'AAAAAPPPPPPPAAAAAAAAPPPPPPPPPAAA',
+            'AAAAAAAAAAARRRRRRRRRRAAAAAAAAAAA',
+            'AAAAGGGAAAARRRRRRRRRRAAAAGGGAAAA',
+            'AAAGGGGGGGPAAAPPPPAAAPGGGGGGGAAA',
+            'AGGGGGGGGGPAAAPPPPAAAPGGGGGGGGGA',
+            'BBBBGGGGGGBBBBBBBBBBBBGGGGGGBBBB',
+            'BAAABBBBBBBBBBAAAABBBBBBBBBBAAAB',
+            'BBBBBBBBAABBBBBBBBBBBBAABBBBBBBB',
+            'BBBBBBBBBBBBBAAAAAABBBBBBBBBBBBB',
         ],
         lanes: [
-            ['B12', 'Y15', 'P20', 'R12'],
-            ['A9', 'A15', 'A10', 'P18'],
-            ['P13', 'B11', 'A15', 'P23'],
-            ['R10', 'P18', 'B9', 'Y9'],
-            ['G14', 'A15', 'B12'],
+            ['B31', 'Y48', 'P60', 'R33'],
+            ['A9', 'A23', 'A15', 'P50'],
+            ['P39', 'B34', 'A25', 'P69'],
+            ['R23', 'P58', 'B18', 'Y28'],
+            ['G50', 'A28', 'B31'],
         ],
     },
 ];
@@ -752,32 +769,47 @@ function drawTug(boat, x, y, scale, selected = false, waiting = false) {
 }
 function turnAnimation(turn, lane) {
     const n = turn.pickups.length;
-    const travel = 180, sweep = n ? Math.min(620, 70 + n * 9) : 0, fall = n ? 240 : 0;
-    const leave = turn.next.dock.some(v => v.slot === turn.entered.slot)
-        && turn.next.dock.length === current.dock.length + 1 ? 40 : 205;
-    const duration = travel + sweep + fall + leave;
-    return { turn, lane, travel, sweep, fall, leave, duration, start: performance.now() };
+    const travel = 185, sweep = n > 1 ? Math.min(870, Math.round(90 * Math.sqrt(n - 1))) : 0;
+    const fall = n ? 415 : 0, settle = n ? 135 : 0;
+    const leave = turn.next.dock.length === current.dock.length + 1 ? 45 : 220;
+    // Preserve the pickup order. Pause briefly between colors, and compress long
+    // cascades so a large board doesn't keep the controls locked for many seconds.
+    const release = [];
+    let weight = 0;
+    turn.pickups.forEach((p, i) => {
+        if (i)
+            weight += p.slot === turn.pickups[i - 1].slot ? 1 : 2.45;
+        release.push(weight);
+    });
+    for (let i = 0; i < n; i++)
+        release[i] = travel + sweep * release[i] / Math.max(1, weight);
+    const duration = travel + sweep + fall + settle + leave;
+    return { turn, lane, travel, sweep, fall, release, settle, leave, duration, start: performance.now() };
 }
 function displayAt(now) {
     const a = motion;
     const d = { floor: [...current.floor], dock: current.dock.map(v => ({ ...v })),
-        count: current.collected, arrived: 0, sent: 0, elapsed: 0, sailing: 0, leaving: 0 };
+        count: current.collected, arrived: 0, sent: 0, elapsed: 0, sailing: 0, leaving: 0,
+        firstHit: Array(slots).fill(Infinity), lastHit: Array(slots).fill(-Infinity) };
     if (!a)
         return d;
     const { turn, travel, sweep, fall, leave } = a;
-    d.elapsed = now - a.start;
+    d.elapsed = Math.max(now - a.start, 0);
     d.sailing = ease(d.elapsed / travel);
-    d.leaving = ease((d.elapsed - travel - sweep - fall) / leave);
+    d.leaving = ease((d.elapsed - travel - sweep - fall - a.settle) / leave);
     d.dock.push({ ...turn.entered });
     if (turn.pickups.length) {
-        const fraction = (offset) => Math.ceil(turn.pickups.length * clamp((d.elapsed - offset) / sweep));
-        d.sent = fraction(travel);
-        d.arrived = fraction(travel + fall);
-        for (let i = 0; i < d.sent; i++) {
+        for (let i = 0; i < turn.pickups.length && a.release[i] <= d.elapsed; i++) {
             const drop = turn.pickups[i];
+            d.sent++;
             d.floor[drop.x]--;
-            if (i < d.arrived)
+            const hit = a.release[i] + fall;
+            if (hit <= d.elapsed) {
                 d.dock.find(v => v.slot === drop.slot).need--;
+                d.arrived++;
+                d.firstHit[drop.slot] = Math.min(d.firstHit[drop.slot], hit);
+                d.lastHit[drop.slot] = hit;
+            }
         }
         d.count += d.arrived;
     }
@@ -800,68 +832,167 @@ function drawTiles(d, focusColor) {
             line(bx - 1.6 * s, by - 2 * s, bx + 1.6 * s, by + 1.4 * s, '#fee39d', 1.6);
         }
     }
-    const r = Math.min(tw, th) * .14, inset = Math.max(.45, tw * .031);
-    for (let j = 0; j < art.length; j++) {
-        for (let i = 0; i < art[j].length; i++) {
-            const cx = geo.tileX(i), cy = geo.tileY(j);
-            if (j > d.floor[i]) {
-                oval(cx, cy, tw * .075, tw * .075, '#ffffff22');
-                continue;
-            }
-            const code = art[j][i], c = colors[code];
-            const left = cx - tw / 2 + inset, up = cy - th / 2 + inset;
-            const ww = tw - 2 * inset, hh = th - 2 * inset;
-            const exposed = d.floor[i] === j;
-            const lit = focusColor === code && exposed;
-            box(left, up, ww, hh, r, c.shade);
-            box(left, up, ww, hh * .87, r, c.main);
-            box(left + ww * .09, up + hh * .04, ww * .82, hh * .09, r, c.hi);
-            if (focusColor && !lit)
-                box(left, up, ww, hh, r, '#09254e4d');
-            if (exposed) {
-                if (lit) {
-                    box(left + .5, up + .5, ww - 1, hh - 1, r, '#ffffcd33', '#fffcef', 2.7);
-                    star(cx, cy, Math.min(tw, th) * .34);
-                }
-                else {
-                    line(cx - ww * .27, up + hh * .85, cx + ww * .27, up + hh * .85, c.deep, Math.max(2.6, th * .16));
-                    line(cx - ww * .28, up + hh * .81, cx + ww * .28, up + hh * .81, '#fffee9', Math.max(1.7, th * .114));
-                }
-            }
+    const small = Math.min(tw, th), r = small * .17;
+    // Draw the bevels once, then reveal only the occupied part of each column.
+    const tiles = paintedTiles(geo, art);
+    const px = tiles.width / w, py = tiles.height / h;
+    for (let i = 0; i < d.floor.length; i++) {
+        const j = d.floor[i], cx = geo.tileX(i);
+        const left = Math.round(i * tw * px), right = Math.round((i + 1) * tw * px);
+        const bottom = Math.round((j + 1) * th * py);
+        if (bottom) {
+            g.drawImage(tiles, left, 0, right - left, bottom, x + left / px, top, (right - left) / px, bottom / py);
+        }
+        for (let k = j + 1; k < art.length; k++)
+            oval(cx, geo.tileY(k), small * .065, small * .065, '#ffffff22');
+        if (j < 0)
+            continue;
+        const cy = geo.tileY(j), p = colors[art[j][i]], lit = focusColor === art[j][i];
+        if (focusColor) {
+            const limit = lit ? j : j + 1;
+            if (limit)
+                rectShade(cx - tw / 2, top, tw, limit * th);
+        }
+        if (lit) {
+            box(cx - tw * .46, cy - th * .46, tw * .92, th * .92, r, '#ffffcd33', '#fffcef', Math.min(2.7, small * .13));
+            star(cx, cy, small * .33);
+        }
+        else {
+            line(cx - tw * .26, cy + th * .34, cx + tw * .26, cy + th * .34, p.deep, Math.max(2.2, th * .16));
+            line(cx - tw * .26, cy + th * .29, cx + tw * .26, cy + th * .29, '#fffee9', Math.max(1.55, th * .115));
         }
     }
+    // Catch the light just before the next exposed tile breaks free.
+    if (motion)
+        for (let i = d.sent; i < motion.release.length; i++) {
+            const wait = motion.release[i] - d.elapsed;
+            if (wait > 90)
+                break;
+            const p = motion.turn.pickups[i];
+            if (d.floor[p.x] !== p.y)
+                continue;
+            g.save();
+            g.globalAlpha = .72 * (1 - wait / 90);
+            box(geo.tileX(p.x) - tw * .46, geo.tileY(p.y) - th * .46, tw * .92, th * .92, r, '#ffffec77', '#ffffff', 1.7);
+            g.restore();
+        }
     const ratio = d.count / (art.length * art[0].length);
     const pw = w * .72;
     box(mid - pw / 2, top + h + 11 * s, pw, 8 * s, 4 * s, ink);
     if (ratio > 0)
         box(mid - pw / 2 + 1, top + h + 11 * s + 1, (pw - 2) * ratio, 8 * s - 2, 3 * s, '#7dff9c');
 }
+let tileCache;
+function paintedTiles(layout, art) {
+    if (tileCache?.layout === layout)
+        return tileCache.image;
+    const image = document.createElement('canvas');
+    // Supersample small tiles so their rounded edges survive on narrow displays.
+    const k = Math.min(4, Math.max(1.65, pixel * 1.25));
+    const { boardW: w, boardH: h, tileW: tw, tileH: th } = layout;
+    image.width = Math.round(w * k);
+    image.height = Math.round(h * k);
+    const saved = g;
+    g = image.getContext('2d');
+    g.setTransform(image.width / w, 0, 0, image.height / h, 0, 0);
+    const pad = Math.max(.38, tw * .031), a = tw - pad * 2, b = th - pad * 2, r = Math.min(a, b) * .16;
+    for (let j = 0; j < art.length; j++)
+        for (let i = 0; i < art[j].length; i++) {
+            const x = i * tw + pad, y = j * th + pad, c = colors[art[j][i]];
+            box(x, y, a, b, r, c.shade);
+            box(x, y, a, b * .89, r, c.main);
+            box(x + a * .09, y + b * .055, a * .82, b * .094, r, c.hi);
+        }
+    g = saved;
+    tileCache = { layout, image };
+    return image;
+}
+function rectShade(x, y, w, h) {
+    g.fillStyle = '#09254e58';
+    g.fillRect(x, y, w, h);
+}
+// A bead starts vertically under its own cell, fans out and then funnels
+// into the waiting boat. The trail samples the exact same moving curve.
+function beadPoint(p, i, t) {
+    const sx = geo.tileX(p.x), sy = geo.tileY(p.y), ex = geo.berthX(p.slot);
+    const ey = geo.dockY - 29 * geo.dockSize;
+    const arch = Math.sin(Math.PI * t), curl = Math.sin(i * 2.4 + p.y * 1.3);
+    const sideways = ease(t * t * .53 + t * .47);
+    const x = mix(sx, ex, sideways) + arch * (curl * 22 + Math.sin(i * 9.3) * 10 * t);
+    const y = mix(sy, ey, t * (.18 + .82 * t)) + arch * (curl * 8 + 5);
+    return { x, y };
+}
 function drawDrops(d) {
     const a = motion;
     if (!a)
         return;
     const { pickups } = a.turn;
+    const unit = Math.min(geo.tileW, geo.tileH);
+    const pieces = d.sent - d.arrived;
+    const crowd = Math.max(.58, Math.min(1, Math.sqrt(24 / Math.max(1, pieces))));
     for (let i = d.arrived; i < d.sent; i++) {
-        const tile = pickups[i];
-        const t = clamp((d.elapsed - a.travel - a.sweep * i / pickups.length) / a.fall);
-        const wave = Math.sin(Math.PI * t);
-        const px = mix(geo.tileX(tile.x), geo.berthX(tile.slot), ease(t)) + Math.sin(i * 3.22) * wave * 23;
-        const py = mix(geo.tileY(tile.y), geo.dockY, t * t);
-        const size = Math.min(geo.tileW, geo.tileH) * (.69 - .36 * t);
-        const c = colors[tile.color];
-        line(px, py, px, py - size * (.45 + wave), c.hi + '99', size * .65);
-        group(px, py, () => {
-            box(-size / 2, -size / 2, size, size, size * .25, c.main, c.hi, 1.8);
-            oval(-size * .16, -size * .21, size * .13, size * .095, '#ffffffcc');
-        }, 1, 1, t * 3);
-    }
-    for (let i = Math.max(0, d.arrived - 6); i < d.arrived; i++) {
-        const drop = pickups[i];
-        const elapsed = d.elapsed - a.travel - a.sweep * i / pickups.length - a.fall;
-        if (elapsed < 140) {
-            const scale = elapsed / 140, side = i % 2 === 0 ? -1 : 1;
-            star(geo.berthX(drop.slot) + side * (14 + scale * 27) * geo.dockSize, geo.dockY - 17 - 33 * scale, 10 * (1 - scale), '#fff9ae');
+        const p = pickups[i], c = colors[p.color];
+        const t = clamp((d.elapsed - a.release[i]) / a.fall);
+        const { x, y } = beadPoint(p, i, t);
+        const prev = beadPoint(p, i, Math.max(0, t - .062));
+        const tail = beadPoint(p, i, Math.max(0, t - .146));
+        const speed = Math.hypot(x - prev.x, y - prev.y);
+        const angle = Math.atan2(y - prev.y, x - prev.x) - Math.PI / 2;
+        const size = mix(unit * .89, clamp(unit * .71, 9, 16) * crowd, ease(t * 4)) * (1 - .26 * t);
+        const squeeze = clamp(speed / 37, 0, 1);
+        if (t > .06) {
+            g.save();
+            g.beginPath();
+            g.moveTo(tail.x, tail.y);
+            g.quadraticCurveTo(prev.x, prev.y, x, y);
+            g.lineWidth = size * .72;
+            g.strokeStyle = c.main + '73';
+            g.stroke();
+            g.lineWidth = size * .28;
+            g.strokeStyle = c.hi + 'ba';
+            g.stroke();
+            g.restore();
         }
+        if (t < .2) {
+            const l = t / .2;
+            g.save();
+            g.globalAlpha = 1 - l;
+            oval(geo.tileX(p.x), geo.tileY(p.y), unit * (.32 + .42 * l), unit * (.32 + .32 * l), null, c.hi, 1.8);
+            g.restore();
+        }
+        group(x, y, () => {
+            const round = size * (.19 + .3 * ease(t * 3));
+            box(-size * .5, -size * .5, size, size, round, c.shade, '#fffed5cc', Math.min(size * .12, 1.5));
+            box(-size * .45, -size * .5, size * .9, size * .81, round, c.main);
+            oval(-size * .16, -size * .22, size * .17, size * .11, '#fffff1');
+        }, 1 - .16 * squeeze, 1 + .34 * squeeze, angle * ease(t * 3));
+    }
+    // Keep splashes anchored at the receiving slot even when several ships fill.
+    for (let i = d.arrived - 1; i >= 0; i--) {
+        const p = pickups[i], elapsed = d.elapsed - a.release[i] - a.fall;
+        if (elapsed >= 215)
+            break;
+        const t = elapsed / 215, fade = 1 - t, scale = geo.dockSize;
+        const x = geo.berthX(p.slot), y = geo.dockY - 29 * scale, c = colors[p.color];
+        const finalForSlot = d.lastHit[p.slot] === a.release[i] + a.fall;
+        if (!finalForSlot && i % 3 !== 0)
+            continue;
+        g.save();
+        g.globalAlpha = fade;
+        if (finalForSlot) {
+            oval(x, y, scale * (15 + 37 * t), scale * (6 + 10 * t), '#ffffff3a', '#fff5b7', 2.5 * fade);
+            star(x, y, scale * (11 + 8 * fade), '#fff4ad');
+        }
+        for (const side of [-1, 1]) {
+            const dir = side * (.62 + .35 * Math.sin(i * 4.3 + side));
+            const dx = x + dir * (12 + 70 * t) * scale;
+            const dy = y - scale * (17 + 21 * Math.abs(dir)) * 4 * t * (1 - t);
+            if ((i + side) % 3 === 0)
+                star(dx, dy, scale * (4 + 6 * fade), '#fff6c7');
+            else
+                oval(dx, dy, scale * (2 + 3.4 * fade), scale * (2 + 4 * fade), c.main, '#fffdee', 1.5);
+        }
+        g.restore();
     }
 }
 function vessels(d) {
@@ -884,15 +1015,25 @@ function vessels(d) {
         const from = geo.laneX(motion?.lane ?? 0);
         const leave = boat.need === 0 ? d.leaving : 0;
         const x = mix(from, geo.berthX(boat.slot), travel) + leave * (boat.slot === 0 ? -1 : 1) * (geo.slotW * 1.4);
-        const y = mix(geo.laneY(0), geo.dockY, travel) - Math.sin(travel * Math.PI) * 23 - leave * 21;
         const size = mix(geo.boatSize, geo.dockSize, travel) * (1 - leave * .38);
+        const age = d.elapsed - d.lastHit[boat.slot];
+        const pulse = clamp(1 - age / 225);
+        const phase = pulse ? (d.elapsed - d.firstHit[boat.slot]) / 175 * Math.PI * 2 : 0;
+        const sway = pulse * Math.sin(phase) * .048;
+        const sink = pulse * (4 + 5 * Math.sin(phase)) * size;
+        const y = mix(geo.laneY(0), geo.dockY, travel) - Math.sin(travel * Math.PI) * 23 - leave * 21 + sink;
+        if (pulse) {
+            oval(x, y + 29 * size, (76 + 13 * (1 - pulse)) * size, 12 * size, null, '#b9fffcbb', 2.7 * size);
+            oval(x, y - 9 * size, 65 * size, 52 * size, radial(x, y - 9 * size, 57 * size, colors[boat.color].hi + 'cf', '#ffffef00'));
+        }
         if (boat.need === 0) {
             oval(x, y + 24, 69 * size, 20 * size, '#e6fff8b3');
             star(x + 38 * size, y - 38 * size, 12 * size);
+            star(x - 54 * size, y - 27 * size, 9 * size, '#ffef88');
         }
         g.save();
         g.globalAlpha = 1 - leave;
-        drawTug(boat, x, y, size);
+        group(x, y, () => drawTug(boat, 0, 0, size), 1 + sway * .6, 1 - sway * .6, sway);
         g.restore();
     });
     drawDrops(d);
@@ -900,12 +1041,18 @@ function vessels(d) {
 function advice() {
     const scale = Math.min(1, (W - 24) / 548);
     const badgeScale = Math.min(1, W / 550);
+    g.save();
+    if (motion && motion.turn.pickups.length) {
+        const elapsed = performance.now() - motion.start;
+        g.globalAlpha = 1 - .82 * clamp(Math.min((motion.duration - elapsed) / 120, elapsed / 150));
+    }
     group(mid, geo.edge + 42, () => {
         box(-75, -16, 150, 34, 16, '#004362aa');
         box(-75, -19, 150, 34, 16, '#0b5872', '#ffe9ab', 2);
         anchor(-48, -2, .49, cream);
         label('临时泊位', 13, -3, 19, cream);
     }, badgeScale);
+    g.restore();
     if (mode === 'study' || current.result !== 'playing')
         return;
     const sentence = notice || '点前排小船，收集每列底部的同色块';
