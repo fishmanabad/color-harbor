@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="选一艘小船，收走画布底部的同色块。五幅像素画，你能全部收完吗？">
+  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#73d8ff">
+  <title>彩绘港湾</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #8bdffa; }
+    body { user-select: none; -webkit-user-select: none; touch-action: none; }
+    main { position:absolute; inset:0; overflow:hidden; }
+    canvas { width:100%; height:100%; display:block; }
+    button { position:absolute; border:0; padding:0; margin:0; cursor:pointer; background:transparent;
+      border-radius:50%; outline:none; touch-action:none; }
+    button:hover { background: rgba(255,255,255,.06); }
+    button:disabled { cursor: default; }
+    button:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 6px #10345e; }
+    .reader { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+  </style>
+</head>
+<body>
+  <main id="harbor" aria-label="彩绘港湾">
+    <canvas id="sea" aria-hidden="true">请在支持 Canvas 2D 的浏览器中打开。</canvas>
+    <div class="reader" aria-live="polite" aria-atomic="true" id="readout"></div>
+    <div class="reader" id="preview" aria-live="polite"></div>
+  </main>
+  <script src="./bay.js"></script>
+</body>
+</html>
